@@ -106,7 +106,6 @@ core.register_tool("nautilus_stuff:nautilus_trident", {
             damage_groups = {fleshy = 12},
             punch_attack_uses = 360,
         },
-        on_place = rebreather,
         on_secondary_use = rebreather
 })
 
@@ -156,7 +155,6 @@ core.register_tool("nautilus_stuff:nautilus_mace", {
                            damage_groups = { fleshy = 15 },
                            punch_attack_uses = 360,
                        },
-                       on_place = ice_shell,
                        on_secondary_use = ice_shell
 })
 
