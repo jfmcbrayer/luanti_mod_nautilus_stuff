@@ -48,7 +48,7 @@ end
 core.register_node("nautilus_stuff:dry_ice", {
     description = "Dry ice",
     tiles = { "default_ice.png^[opacity:238^[brighten"},
-    drawtype = "glasstype",
+    drawtype = "glasslike",
     use_texture_alpha = "blend",
     groups = {oddly_breakable_by_hand = 3, cracky = 1, slippery = 1},
     paramtype = "light",
