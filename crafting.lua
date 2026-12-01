@@ -1,22 +1,22 @@
--- Nodes and craft items 
+-- Nodes and craft items
 -----------------------------------------------------------
 -- Nodes
 core.register_node("nautilus_stuff:ice_with_cold_shell", {
-	description = "Ice with Frozen Nautilus Shell",
-	tiles = {"default_ice.png^cold_shell.png"},
-	groups = {cracky = 3, cools_lava = 1, slippery = 3},
-	drop = "nautilus_stuff:ice_with_cold_shell",
+        description = "Ice with Frozen Nautilus Shell",
+        tiles = {"default_ice.png^cold_shell.png"},
+        groups = {cracky = 3, cools_lava = 1, slippery = 3},
+        drop = "nautilus_stuff:ice_with_cold_shell",
         paramtype = "light",
-	sounds = default.node_sound_ice_defaults(),
+        sounds = default.node_sound_ice_defaults(),
 })
 
 core.register_node("nautilus_stuff:ice_with_big_cold_shell", {
-	description = "Ice with Frozen Titan Nautilus Shell",
-	tiles = {"default_ice.png^big_cold_nautilus.png"},
-	groups = {cracky = 3, cools_lava = 1, slippery = 3},
-	drop = "nautilus_stuff:ice_with_big_cold_shell",
+        description = "Ice with Frozen Titan Nautilus Shell",
+        tiles = {"default_ice.png^big_cold_nautilus.png"},
+        groups = {cracky = 3, cools_lava = 1, slippery = 3},
+        drop = "nautilus_stuff:ice_with_big_cold_shell",
         paramtype = "light",
-	sounds = default.node_sound_ice_defaults(),
+        sounds = default.node_sound_ice_defaults(),
 })
 
 core.register_node("nautilus_stuff:nautilus_block", {
@@ -29,22 +29,22 @@ core.register_node("nautilus_stuff:nautilus_block", {
 evaporate = function(pos)
     if core.get_node(pos).name == "nautilus_stuff:dry_ice" then
         core.set_node(pos, {name = "air"})
-	core.add_particlespawner({
-		amount = 8,
-		time = 0.001,
-		minpos = vector.subtract(pos, {x=0.5, y=0.5, z=0.5}),
-		maxpos = vector.add(pos, {x=0.5, y=1, z=0.5}),
-		minvel = vector.new(-0.5, 2, -0.5),
-		maxvel = vector.new(0.5, 0, 0.5),
-		minacc = vector.new(0, 0, 0),
-		maxacc = vector.new(0, 4, 0),
-		minsize = 0,
-		maxsize = 0,
-		node = {name = "nautilus_stuff:dry_ice"},
-	})
+        core.add_particlespawner({
+                amount = 8,
+                time = 0.001,
+                minpos = vector.subtract(pos, {x=0.5, y=0.5, z=0.5}),
+                maxpos = vector.add(pos, {x=0.5, y=1, z=0.5}),
+                minvel = vector.new(-0.5, 2, -0.5),
+                maxvel = vector.new(0.5, 0, 0.5),
+                minacc = vector.new(0, 0, 0),
+                maxacc = vector.new(0, 4, 0),
+                minsize = 0,
+                maxsize = 0,
+                node = {name = "nautilus_stuff:dry_ice"},
+        })
     end
 end
-        
+
 core.register_node("nautilus_stuff:dry_ice", {
     description = "Dry ice",
     tiles = { "default_ice.png^[opacity:238^[brighten"},
@@ -59,12 +59,12 @@ core.register_node("nautilus_stuff:dry_ice", {
     end
 })
 
--- Craft items 
+-- Craft items
 core.register_craftitem("nautilus_stuff:cold_shell", {
                                 description = "Frozen Nautilus shell",
                                 inventory_image = "cold_shell.png",
                                 wield_image = "cold_shell.png"
-                                
+
 })
 core.register_craftitem("nautilus_stuff:shell_shard", {
                                 description = "Ancient shell shard",
@@ -84,10 +84,18 @@ core.register_craftitem("nautilus_stuff:big_nautilus_shell", {
 
 -- Tools
 rebreather = function(itemstack, user, pointed_thing)
+    local ctl = user.get_player_control(user)
+    if pointed_thing.type == "node" then
+        local it = core.registered_nodes[core.get_node(pointed_thing.under).name]
+        if (it.on_rightclick ~= nil) then
+            return it.on_rightclick(pointed_thing.under, it, user)
+        end
+    end
+
     if user and user:get_breath() < 10 then
         user:set_breath(10)
     end
-    return itemstack
+    return
 end
 
 core.register_tool("nautilus_stuff:nautilus_trident", {
@@ -101,12 +109,13 @@ core.register_tool("nautilus_stuff:nautilus_trident", {
             full_punch_interval = 0.7,
             max_drop_level = 1,
             groupcaps = {
-		crumbly = {times={[1]=1.20, [2]=0.60, [3]=0.30}, uses=360, maxlevel=3},
+                crumbly = {times={[1]=1.20, [2]=0.60, [3]=0.30}, uses=360, maxlevel=3},
             },
             damage_groups = {fleshy = 12},
             punch_attack_uses = 360,
         },
-        on_secondary_use = rebreather
+        on_place = rebreather,
+        on_secondary_use = rebreather,
 })
 
 ice_if_eligible = function(pos, user)
@@ -116,12 +125,19 @@ ice_if_eligible = function(pos, user)
 end
 
 ice_shell = function(itemstack, user, pointed_thing)
+    local ctl = user.get_player_control(user)
+    if pointed_thing.type == "node" then
+        local it = core.registered_nodes[core.get_node(pointed_thing.under).name]
+        if (it.on_rightclick ~= nil) then
+            return it.on_rightclick(pointed_thing.under, it, user)
+        end
+    end
     local pos = user:get_pos()
     if pos.y < 0 then
         pos = vector.round({x=pos.x, y=math.ceil(pos.y), z=pos.z})
     else
         pos = vector.round(pos)
-    end 
+    end
     user:set_pos(pos)
 
     for dx = -1, 1 do
@@ -136,7 +152,6 @@ ice_shell = function(itemstack, user, pointed_thing)
     end
     local cap = {x=pos.x, y=pos.y + 2, z=pos.z}
     ice_if_eligible(cap, user)
-
     return itemstack
 end
 
@@ -155,7 +170,8 @@ core.register_tool("nautilus_stuff:nautilus_mace", {
                            damage_groups = { fleshy = 15 },
                            punch_attack_uses = 360,
                        },
-                       on_secondary_use = ice_shell
+                       on_place = ice_shell,
+                       on_secondary_use = ice_shell,
 })
 
 -- Recipes
