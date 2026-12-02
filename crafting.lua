@@ -128,8 +128,10 @@ ice_shell = function(itemstack, user, pointed_thing)
     local ctl = user.get_player_control(user)
     if pointed_thing.type == "node" then
         local it = core.registered_nodes[core.get_node(pointed_thing.under).name]
-        if (it.on_rightclick ~= nil) then
+        if (it.on_rightclick ~= nil) and ctl.sneak then
             return it.on_rightclick(pointed_thing.under, it, user)
+        elseif ctl.sneak then
+            return
         end
     end
     local pos = user:get_pos()
